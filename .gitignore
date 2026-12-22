@@ -4,3 +4,9 @@ dist
 scripts/.env
 scripts/.venv
 scripts/upload_errors.txt
+.env
+.env.local
+.env.*.local
+node_modules/
+dist/
+.venv/
