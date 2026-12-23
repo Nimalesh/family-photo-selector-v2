@@ -1,6 +1,6 @@
-# Our Family Photos — swipe-to-select gallery
+# Our Family Photos — Select / Reject gallery
 
-A responsive family photo picker for thousands of photos. Each family member enters a name, then reviews one thumbnail at a time: swipe right (or press the heart / Right Arrow) to select; swipe left (or press X / Left Arrow) to skip. Selections are saved independently by browser session.
+A responsive family photo gallery for thousands of photos. Each family member enters a name, browses a thumbnail grid, opens a larger preview, and explicitly chooses Select or Reject. Decisions are saved independently by browser session. The gallery fetches photo records in batches and paginates the visible grid for better performance.
 
 ## Photo folders on this Mac
 
@@ -35,6 +35,12 @@ SUPABASE_SERVICE_ROLE_KEY=YOUR_SECRET_SERVICE_ROLE_KEY
 ```
 
 The SQL creates the public `family-photos` bucket and the photo/selection tables. The public bucket means anyone with the website link can view photos.
+
+## Existing Supabase project: enable Select / Reject decisions
+
+If you already deployed the earlier swipe version and your Supabase tables exist, run `supabase-gallery-migration.sql` once in Supabase Dashboard → SQL Editor before deploying this gallery version. It adds the `decision` column, enables updates for saved decisions, and updates the `get_my_selections` RPC to return each photo status. Existing rows are retained and treated as `selected`.
+
+For a brand-new Supabase project, use the updated `supabase-setup.sql` instead.
 
 ## 2. Install uploader dependencies
 

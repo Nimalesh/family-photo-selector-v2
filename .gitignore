@@ -8,5 +8,4 @@ scripts/upload_errors.txt
 .env.local
 .env.*.local
 node_modules/
-dist/
 .venv/

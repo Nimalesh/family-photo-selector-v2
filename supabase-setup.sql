@@ -18,6 +18,7 @@ create table if not exists public.selections (
   session_id text not null,
   person_name text not null,
   photo_id bigint not null references public.photos(id) on delete cascade,
+  decision text not null default 'selected' check (decision in ('selected', 'rejected')),
   created_at timestamptz not null default now(),
   unique(session_id, photo_id)
 );
@@ -32,14 +33,17 @@ drop policy if exists "Anyone can add selections" on public.selections;
 create policy "Anyone can add selections" on public.selections for insert to anon, authenticated with check (true);
 drop policy if exists "Anyone can remove selections" on public.selections;
 create policy "Anyone can remove selections" on public.selections for delete to anon, authenticated using (true);
+drop policy if exists "Anyone can update selections" on public.selections;
+create policy "Anyone can update selections" on public.selections for update to anon, authenticated using (true) with check (true);
 -- No public table-wide SELECT policy: a small RPC returns only the supplied session's selections.
-create or replace function public.get_my_selections(p_session_id text)
-returns table(photo_id bigint)
+drop function if exists public.get_my_selections(text);
+create function public.get_my_selections(p_session_id text)
+returns table(photo_id bigint, decision text)
 language sql stable security definer set search_path = public
-as $$ select s.photo_id from public.selections s where s.session_id = p_session_id; $$;
+as $$ select s.photo_id, s.decision from public.selections s where s.session_id = p_session_id; $$;
 revoke all on function public.get_my_selections(text) from public;
 grant execute on function public.get_my_selections(text) to anon, authenticated;
 -- Public bucket reads are enabled; upload is intentionally performed only by the local owner script using the service-role key.
 grant select on public.photos to anon, authenticated;
-grant insert, delete on public.selections to anon, authenticated;
+grant insert, update, delete on public.selections to anon, authenticated;
 grant usage, select on all sequences in schema public to anon, authenticated;
